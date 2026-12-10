@@ -192,6 +192,22 @@ extension Meeting {
         }
         return (["# \(displayTitle)", details] + lines).joined(separator: "\n\n") + "\n"
     }
+
+    /// SubRip subtitles with one cue per transcript line, timed by the line's own start and length.
+    var transcriptionSubtitles: String {
+        segments.enumerated().map { index, segment in
+            // A blank line ends a cue, so text keeps its line breaks but never an empty line.
+            let text = segment.text.split(whereSeparator: \.isNewline).joined(separator: "\n")
+            let times = "\(Self.subtitleTime(segment.start)) --> \(Self.subtitleTime(segment.start + max(0, segment.duration)))"
+            return "\(index + 1)\n\(times)\n" + (voiceLabel(segment).map { "\($0): " } ?? "") + text
+        }.joined(separator: "\n\n") + "\n"
+    }
+
+    /// "01:02:03,450", the hours, minutes, seconds and milliseconds SubRip expects.
+    static func subtitleTime(_ seconds: TimeInterval) -> String {
+        let milliseconds = Int((max(0, seconds) * 1000).rounded())
+        return String(format: "%02d:%02d:%02d,%03d", milliseconds / 3_600_000, milliseconds / 60_000 % 60, milliseconds / 1000 % 60, milliseconds % 1000)
+    }
 }
 
 extension AppModel {

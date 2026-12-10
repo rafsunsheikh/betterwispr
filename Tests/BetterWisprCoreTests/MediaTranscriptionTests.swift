@@ -213,3 +213,24 @@ private final class ScriptedProvider: SpeechProvider {
     #expect(meeting.transcriptionMarkdown.hasPrefix("# Panel\n\n"))
     #expect(meeting.transcriptionMarkdown.contains("**01:05** Thanks."))
 }
+
+@Test func subtitlesTimeEachLineAndNeverEndACueEarly() {
+    var meeting = Meeting(title: "Call", segments: [
+        MeetingSegment(speaker: .them, start: 0, duration: 4.25, text: "আমি আজ\n\nআসব।", rawText: "আমি আজ আসব", participant: 1),
+        MeetingSegment(speaker: .them, start: 3_725.5, duration: 59.999, text: "Thanks.", rawText: "thanks"),
+    ], modelName: "Whisper Large v3", language: "bn")
+    meeting.participantNames = [1: "Rafsun"]
+
+    #expect(meeting.transcriptionSubtitles == """
+    1
+    00:00:00,000 --> 00:00:04,250
+    Rafsun: আমি আজ
+    আসব।
+
+    2
+    01:02:05,500 --> 01:03:05,499
+    Thanks.
+
+    """)
+    #expect(Meeting.subtitleTime(-1) == "00:00:00,000")
+}

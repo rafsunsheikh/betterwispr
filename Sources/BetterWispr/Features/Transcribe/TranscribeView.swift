@@ -342,6 +342,9 @@ private struct TranscriptDetail: View {
                 Button("Markdown (.md)…") {
                     export(transcript.transcriptionMarkdown, as: UTType(filenameExtension: "md", conformingTo: .plainText) ?? .plainText)
                 }
+                Button("Subtitles (.srt)…") {
+                    export(transcript.transcriptionSubtitles, as: UTType(filenameExtension: "srt", conformingTo: .plainText) ?? .plainText)
+                }
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
