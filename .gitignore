@@ -10,3 +10,6 @@ __pycache__/
 .env
 !*.example
 release/
+
+# Local release artifacts (zipped .app, checksums)
+dist/
