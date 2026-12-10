@@ -103,6 +103,8 @@ public struct SpeechModel: Identifiable, Hashable, Sendable {
               sizeLabel: "~330 MB", engine: .parakeet, modelName: "parakeet-tdt-ctc-110m", languages: ["en"]),
         .init(id: "parakeet-ja", name: "Parakeet Japanese", detail: "NVIDIA's Parakeet model for Japanese speech.",
               sizeLabel: "~720 MB", engine: .parakeet, modelName: "parakeet-ja", languages: ["ja"]),
+        .init(id: "whisper-large-v3", name: "Whisper Large v3", detail: "The full Whisper model: slower than Turbo, with all 32 decoder layers for harder languages such as Bangla, and English translation.",
+              sizeLabel: "~3.1 GB", engine: .whisperKit, modelName: "openai_whisper-large-v3", tokenizerName: "openai/whisper-large-v3", languages: whisperLargeV3Languages),
         .init(id: "whisper-turbo", name: "Whisper Large v3 Turbo", detail: "Broadest language coverage, including languages Parakeet does not support.",
               sizeLabel: "~1.6 GB", engine: .whisperKit, modelName: "openai_whisper-large-v3-v20240930_turbo", tokenizerName: "openai/whisper-large-v3", languages: whisperLargeV3Languages),
         .init(id: "whisper-turbo-compressed", name: "Whisper Large v3 Turbo (compressed)", detail: "The languages of Whisper Large v3 Turbo in a compressed build that takes less disk space.",
