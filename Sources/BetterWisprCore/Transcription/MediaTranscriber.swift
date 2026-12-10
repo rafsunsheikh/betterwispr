@@ -15,10 +15,12 @@ public struct MediaTranscript: Sendable {
 }
 
 /// Transcribes every chunk of a media file in order with the meeting cleanup and vocabulary, then labels voices when speaker detection is installed.
+/// With `translatesToEnglish`, each chunk also gets a second pass with Whisper's translate task.
 @MainActor
 public enum MediaTranscriber {
     public static func transcribe(_ url: URL, with provider: any SpeechProvider, language: String?, vocabulary: [VocabularyEntry],
-                                  findSpeakers: Bool = SpeakerDetection.isInstalled(), progress: (MediaStage) -> Void = { _ in }) async throws -> MediaTranscript {
+                                  translatesToEnglish: Bool = false, findSpeakers: Bool = SpeakerDetection.isInstalled(),
+                                  progress: (MediaStage) -> Void = { _ in }) async throws -> MediaTranscript {
         progress(.reading)
         let audio = try await MediaAudio(url: url)
         let voices = findSpeakers ? try? SpeakerRecording() : nil
@@ -26,7 +28,14 @@ public enum MediaTranscriber {
         func segment(of chunk: URL, start: TimeInterval, duration: TimeInterval) async throws -> MeetingSegment? {
             let raw = try await provider.transcribe(audioURL: chunk, language: language, vocabulary: VocabularyProcessor.hints(vocabulary))
             let text = VocabularyProcessor.apply(vocabulary, to: TranscriptCleaner.clean(raw, language: language))
-            return text.isEmpty ? nil : MeetingSegment(speaker: .them, start: start, duration: duration, text: text, rawText: raw)
+            guard !text.isEmpty else { return nil }
+            var segment = MeetingSegment(speaker: .them, start: start, duration: duration, text: text, rawText: raw)
+            if translatesToEnglish {
+                let english = try await provider.translateToEnglish(audioURL: chunk, language: language)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                segment.translation = english.isEmpty ? nil : english
+            }
+            return segment
         }
         var transcript = MediaTranscript()
         progress(.transcribing(0))

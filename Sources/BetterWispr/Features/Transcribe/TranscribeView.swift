@@ -92,6 +92,14 @@ private struct TranscribeHome: View {
                     }
                 }
                 .pickerStyle(.inline)
+                Toggle("Translate to English", isOn: Binding(
+                    get: { transcriptions.translatesToEnglish && model.transcriptionModel.supportsTranslation },
+                    set: { transcriptions.translatesToEnglish = $0 }
+                ))
+                .disabled(!model.transcriptionModel.supportsTranslation)
+                if !model.transcriptionModel.supportsTranslation {
+                    Text("Translation needs Whisper Large v3 or Whisper Small")
+                }
                 Text(model.transcriptionModel.processingLocation.disclosure)
                 Button("Manage models…") { model.selectedPage = .models }
             } label: {
@@ -314,7 +322,15 @@ private struct TranscriptDetail: View {
                     }
                     LazyVStack(alignment: .leading, spacing: 18) {
                         ForEach(transcript.segments) { segment in
-                            SegmentRow(segment: segment, label: transcript.voiceLabel(segment), isCited: false, canChangeSpeaker: false) { EmptyView() }
+                            VStack(alignment: .leading, spacing: 4) {
+                                SegmentRow(segment: segment, label: transcript.voiceLabel(segment), isCited: false, canChangeSpeaker: false) { EmptyView() }
+                                if let english = segment.translation {
+                                    Text(english)
+                                        .foregroundStyle(.secondary)
+                                        .textSelection(.enabled)
+                                        .accessibilityLabel("English: \(english)")
+                                }
+                            }
                         }
                     }
                 }
@@ -343,7 +359,12 @@ private struct TranscriptDetail: View {
                     export(transcript.transcriptionMarkdown, as: UTType(filenameExtension: "md", conformingTo: .plainText) ?? .plainText)
                 }
                 Button("Subtitles (.srt)…") {
-                    export(transcript.transcriptionSubtitles, as: UTType(filenameExtension: "srt", conformingTo: .plainText) ?? .plainText)
+                    export(transcript.transcriptionSubtitles(), as: UTType(filenameExtension: "srt", conformingTo: .plainText) ?? .plainText)
+                }
+                if transcript.hasTranslation {
+                    Button("English Subtitles (.srt)…") {
+                        export(transcript.transcriptionSubtitles(inEnglish: true), as: UTType(filenameExtension: "srt", conformingTo: .plainText) ?? .plainText)
+                    }
                 }
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")

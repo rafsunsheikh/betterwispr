@@ -143,6 +143,83 @@ private final class ScriptedProvider: SpeechProvider {
 }
 
 @MainActor
+private final class TranslatingProvider: SpeechProvider {
+    var onProgress: (@MainActor @Sendable (Double) -> Void)?
+    var onPartialTranscript: (@MainActor @Sendable (String) -> Void)?
+    var transcripts: [String]
+    var translations: [String]
+    var translated: [(audio: URL, language: String?)] = []
+
+    init(transcripts: [String], translations: [String]) {
+        self.transcripts = transcripts
+        self.translations = translations
+    }
+
+    func prepare(model: SpeechModel, download: Bool) async throws {}
+    func transcribe(audioURL: URL, language: String?, vocabulary: [String]) async throws -> String { transcripts.removeFirst() }
+
+    func translateToEnglish(audioURL: URL, language: String?) async throws -> String {
+        #expect(FileManager.default.fileExists(atPath: audioURL.path))
+        translated.append((audioURL, language))
+        return translations.removeFirst()
+    }
+
+    func cancel() {}
+}
+
+@MainActor
+@Test func mediaTranslationAddsEnglishUnderEachSpokenLineOnlyWhenAsked() async throws {
+    let url = try await mediaFile(seconds: 100, silent: [], tone: false)
+    defer { try? FileManager.default.removeItem(at: url) }
+    let provider = TranslatingProvider(transcripts: ["আমি আজ আসব।", " ", "ধন্যবাদ।"], translations: [" I will come today. ", ""])
+
+    let transcript = try await MediaTranscriber.transcribe(url, with: provider, language: "bn", vocabulary: [],
+                                                           translatesToEnglish: true, findSpeakers: false)
+
+    #expect(transcript.segments.map(\.text) == ["আমি আজ আসব।", "ধন্যবাদ।"])
+    #expect(transcript.segments.map(\.translation) == ["I will come today.", nil])
+    // The silent chunk is never translated, and every pass reads the chunk in the spoken language.
+    #expect(provider.translated.map(\.language) == ["bn", "bn"])
+
+    let plain = TranslatingProvider(transcripts: ["আমি আজ আসব।", "", "ধন্যবাদ।"], translations: [])
+    let untranslated = try await MediaTranscriber.transcribe(url, with: plain, language: "bn", vocabulary: [], findSpeakers: false)
+    #expect(untranslated.segments.allSatisfy { $0.translation == nil })
+    #expect(plain.translated.isEmpty)
+
+    await #expect(throws: SpeechError.self) {
+        try await MediaTranscriber.transcribe(url, with: ScriptedProvider([{ "hello" }]), language: "en", vocabulary: [],
+                                              translatesToEnglish: true, findSpeakers: false)
+    }
+}
+
+@Test func onlyWhisperModelsTrainedToTranslateOfferTranslation() {
+    let translating = Set(SpeechModel.catalog.filter(\.supportsTranslation).map(\.id))
+    #expect(translating == ["whisper-large-v3", "whisper-small"])
+    #expect(!SpeechModel.codex.supportsTranslation)
+}
+
+@Test func transcriptsSavedBeforeTranslationStillOpen() throws {
+    let segment = MeetingSegment(speaker: .them, start: 0, duration: 5, text: "Hi.", rawText: "hi", translation: "Hello.")
+    var object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(segment)) as! [String: Any]
+    #expect(object["translation"] as? String == "Hello.")
+    object["translation"] = nil
+    let legacy = try JSONDecoder().decode(MeetingSegment.self, from: JSONSerialization.data(withJSONObject: object))
+    #expect(legacy.translation == nil && legacy.text == "Hi.")
+}
+
+@Test func exportsPutEnglishUnderEachTranslatedLine() {
+    let meeting = Meeting(title: "Call", segments: [
+        MeetingSegment(speaker: .them, start: 0, duration: 4, text: "আমি আজ আসব।", rawText: "", translation: "I will come today."),
+        MeetingSegment(speaker: .them, start: 4, duration: 2, text: "হুম।", rawText: ""),
+    ], modelName: "Whisper Large v3", language: "bn")
+
+    #expect(meeting.hasTranslation)
+    #expect(meeting.transcriptionText == "[00:00] আমি আজ আসব।\n        English: I will come today.\n[00:04] হুম।\n")
+    #expect(meeting.transcriptionMarkdown.contains("**00:00** আমি আজ আসব।  \nEnglish: I will come today.\n\n**00:04** হুম।"))
+    #expect(meeting.transcriptionSubtitles(inEnglish: true) == "1\n00:00:00,000 --> 00:00:04,000\nI will come today.\n")
+}
+
+@MainActor
 @Test func mediaTranscriptionFailsOnAFailedChunkOrCancellationAndLeavesNoAudio() async throws {
     let url = try await mediaFile(seconds: 100, silent: [], tone: false)
     defer { try? FileManager.default.removeItem(at: url) }
@@ -221,7 +298,7 @@ private final class ScriptedProvider: SpeechProvider {
     ], modelName: "Whisper Large v3", language: "bn")
     meeting.participantNames = [1: "Rafsun"]
 
-    #expect(meeting.transcriptionSubtitles == """
+    #expect(meeting.transcriptionSubtitles() == """
     1
     00:00:00,000 --> 00:00:04,250
     Rafsun: আমি আজ

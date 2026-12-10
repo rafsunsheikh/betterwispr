@@ -20,6 +20,8 @@ final class TranscriptionModel {
     var error: String?
     /// The speech model picked on the page; nil follows the dictation model.
     var modelID: String?
+    /// Adds Whisper's English translation under each line when the picked model `supportsTranslation`.
+    var translatesToEnglish = false
     private(set) var ytDLP = YTDLP.executable
     private(set) var isInstallingYTDLP = false
 
@@ -41,8 +43,10 @@ final class TranscriptionModel {
     func transcript(_ id: UUID) -> Meeting? { transcripts.first { $0.id == id } }
 
     func transcribe(file: URL, with model: SpeechModel, provider: any SpeechProvider, language: String?, vocabulary: [VocabularyEntry]) {
+        let translate = translatesToEnglish && model.supportsTranslation
         start(file.deletingPathExtension().lastPathComponent, model: model, provider: provider, language: language) { [weak self] id in
-            try await MediaTranscriber.transcribe(file, with: provider, language: language, vocabulary: vocabulary) { self?.update(id, stage: $0) }
+            try await MediaTranscriber.transcribe(file, with: provider, language: language, vocabulary: vocabulary,
+                                                  translatesToEnglish: translate) { self?.update(id, stage: $0) }
         }
     }
 
@@ -52,10 +56,12 @@ final class TranscriptionModel {
             self.error = error.localizedDescription
             return
         }
+        let translate = translatesToEnglish && model.supportsTranslation
         start(link.url.absoluteString, model: model, provider: provider, language: language) { [weak self] id in
             try await YTDLP.download(link, progress: { self?.update(id, stage: .downloading($0)) }) { audio, title in
                 self?.update(id, title: title, stage: .reading)
-                return try await MediaTranscriber.transcribe(audio, with: provider, language: language, vocabulary: vocabulary) { self?.update(id, stage: $0) }
+                return try await MediaTranscriber.transcribe(audio, with: provider, language: language, vocabulary: vocabulary,
+                                                             translatesToEnglish: translate) { self?.update(id, stage: $0) }
             }
         }
     }
@@ -182,6 +188,7 @@ extension Meeting {
     var transcriptionText: String {
         segments.map { segment in
             "[\(segment.timestamp)] " + (voiceLabel(segment).map { "\($0): " } ?? "") + segment.text
+                + (segment.translation.map { "\n        English: \($0)" } ?? "")
         }.joined(separator: "\n") + "\n"
     }
 
@@ -189,15 +196,22 @@ extension Meeting {
         let details = "\(createdAt.formatted(date: .long, time: .shortened)) · \(durationLabel(duration)) · \(modelName)"
         let lines = segments.map { segment in
             "**\(segment.timestamp)** " + (voiceLabel(segment).map { "\($0): " } ?? "") + segment.text
+                + (segment.translation.map { "  \nEnglish: \($0)" } ?? "")
         }
         return (["# \(displayTitle)", details] + lines).joined(separator: "\n\n") + "\n"
     }
 
+    /// True when at least one line carries an English translation.
+    var hasTranslation: Bool { segments.contains { $0.translation != nil } }
+
     /// SubRip subtitles with one cue per transcript line, timed by the line's own start and length.
-    var transcriptionSubtitles: String {
-        segments.enumerated().map { index, segment in
+    /// In English, lines without a translation are left out.
+    func transcriptionSubtitles(inEnglish: Bool = false) -> String {
+        let lines = inEnglish ? segments.compactMap { segment in segment.translation.map { (segment, $0) } } : segments.map { ($0, $0.text) }
+        return lines.enumerated().map { index, line in
+            let (segment, words) = line
             // A blank line ends a cue, so text keeps its line breaks but never an empty line.
-            let text = segment.text.split(whereSeparator: \.isNewline).joined(separator: "\n")
+            let text = words.split(whereSeparator: \.isNewline).joined(separator: "\n")
             let times = "\(Self.subtitleTime(segment.start)) --> \(Self.subtitleTime(segment.start + max(0, segment.duration)))"
             return "\(index + 1)\n\(times)\n" + (voiceLabel(segment).map { "\($0): " } ?? "") + text
         }.joined(separator: "\n\n") + "\n"

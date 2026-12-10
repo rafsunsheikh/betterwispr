@@ -97,6 +97,18 @@ public final class WhisperKitProvider: SpeechProvider {
     }
 
     public func transcribe(audioURL: URL, language: String?, vocabulary: [String]) async throws -> String {
+        try await run(audioURL: audioURL, language: language, vocabulary: vocabulary, task: .transcribe)
+    }
+
+    /// Whisper's own translate task; spelling hints are left out because they are in the spoken language, not English.
+    public func translateToEnglish(audioURL: URL, language: String?) async throws -> String {
+        guard loadedModelID.flatMap({ id in SpeechModel.catalog.first { $0.id == id } })?.supportsTranslation ?? false else {
+            throw SpeechError.translationUnsupported
+        }
+        return try await run(audioURL: audioURL, language: language, vocabulary: [], task: .translate)
+    }
+
+    private func run(audioURL: URL, language: String?, vocabulary: [String], task decodingTask: DecodingTask) async throws -> String {
         guard let runtime, !preparing else { throw SpeechError.notPrepared }
         guard transcriptionTask == nil else { throw SpeechError.busy }
         guard audioURL.isFileURL, FileManager.default.fileExists(atPath: audioURL.path) else { throw SpeechError.audioUnavailable }
@@ -105,7 +117,7 @@ public final class WhisperKitProvider: SpeechProvider {
         let promptTokens = prompt.isEmpty ? nil : runtime.tokenizer.map { Array($0.encode(text: " " + prompt).prefix(160)) }
         let languageCode = SpeechModel.engineLanguage(language)
         let options = DecodingOptions(
-            language: languageCode, temperature: 0, temperatureFallbackCount: 2,
+            task: decodingTask, language: languageCode, temperature: 0, temperatureFallbackCount: 2,
             detectLanguage: languageCode == nil, skipSpecialTokens: true, withoutTimestamps: true,
             promptTokens: promptTokens, suppressBlank: true,
             compressionRatioThreshold: 2.4, logProbThreshold: -1, noSpeechThreshold: 0.6,

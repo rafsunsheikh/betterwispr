@@ -16,8 +16,11 @@ public struct MeetingSegment: Codable, Identifiable, Equatable, Sendable {
     public var rawText: String
     /// Which voice said this; nil for the user's own microphone lines and for remote lines with no speaker yet.
     public var participant: Int?
+    /// Whisper's English translation of this line; nil when none was asked for, including in files saved before it existed.
+    public var translation: String?
 
-    public init(id: UUID = UUID(), speaker: Speaker, start: TimeInterval, duration: TimeInterval, text: String, rawText: String, participant: Int? = nil) {
+    public init(id: UUID = UUID(), speaker: Speaker, start: TimeInterval, duration: TimeInterval, text: String, rawText: String,
+                participant: Int? = nil, translation: String? = nil) {
         self.id = id
         self.speaker = speaker
         self.start = start
@@ -25,6 +28,7 @@ public struct MeetingSegment: Codable, Identifiable, Equatable, Sendable {
         self.text = text
         self.rawText = rawText
         self.participant = participant
+        self.translation = translation
     }
 
     /// The name given to this voice, else "Speaker 2"; "Me" or "Them" for a line with no voice.

@@ -53,6 +53,9 @@ public struct SpeechModel: Identifiable, Hashable, Sendable {
         }
     }
 
+    /// Whisper models trained on its translate task; OpenAI's card says Turbo was not, so it is left out.
+    public var supportsTranslation: Bool { engine == .whisperKit && !modelName.contains("turbo") }
+
     public var requiresPreparationBeforeRecording: Bool { engine == .apple || !processingLocation.isOnDevice }
 
     public static let codex = SpeechModel(
@@ -126,11 +129,17 @@ public protocol SpeechProvider: AnyObject {
     func transcribe(audioURL: URL, language: String?, vocabulary: [String], screenTerms: [String]) async throws -> String
     /// Vocabulary terms the provider itself corrected during the last transcription.
     var vocabularyFixes: Int { get }
+    /// English text for speech in `language`; only providers whose model `supportsTranslation` implement it.
+    func translateToEnglish(audioURL: URL, language: String?) async throws -> String
     func cancel()
 }
 
 extension SpeechProvider {
     public var vocabularyFixes: Int { 0 }
+
+    public func translateToEnglish(audioURL: URL, language: String?) async throws -> String {
+        throw SpeechError.translationUnsupported
+    }
 
     public func transcribe(audioURL: URL, language: String?, vocabulary: [String], screenTerms: [String]) async throws -> String {
         try await transcribe(audioURL: audioURL, language: language, vocabulary: vocabulary)
@@ -160,6 +169,7 @@ public enum SpeechError: LocalizedError, Sendable {
     case emptyAudio
     case audioUnavailable
     case downloadFailed
+    case translationUnsupported
 
     public var errorDescription: String? {
         switch self {
@@ -173,6 +183,7 @@ public enum SpeechError: LocalizedError, Sendable {
         case .emptyAudio: "The recording contains no audio."
         case .audioUnavailable: "Select an existing local audio file."
         case .downloadFailed: "Hugging Face didn’t send the model files. Check your internet connection and try again."
+        case .translationUnsupported: "This model can’t translate. Pick Whisper Large v3 or Whisper Small to translate to English."
         }
     }
 }
