@@ -89,7 +89,8 @@ import Testing
     let chunks = try await SpeechAudio.wavChunks(url, seconds: 25)
     #expect(chunks.count == 2)
     #expect(chunks.allSatisfy { String(decoding: $0.prefix(4), as: UTF8.self) == "RIFF" })
-    #expect(chunks.reduce(0) { $0 + ($1.count - 44) / 2 } == 26 * 16_000)
+    let samples = chunks.reduce(0) { (total: Int, chunk: Data) in total + (chunk.count - 44) / 2 }
+    #expect(samples == 26 * 16_000)
     let firstChunkByteCount: Int = 44 + 25 * 16_000 * 2
     #expect(chunks[0].count == firstChunkByteCount)
     #expect(chunks[0][22] == 1) // Mono, signed 16-bit PCM.
@@ -109,7 +110,8 @@ import Testing
     }
     let chunks = try await SpeechAudio.wavChunks(url, seconds: 125)
     #expect(chunks.count == 2)
-    #expect(chunks.reduce(0) { $0 + ($1.count - 44) / 2 } == 180 * 16_000)
+    let samples = chunks.reduce(0) { (total: Int, chunk: Data) in total + (chunk.count - 44) / 2 }
+    #expect(samples == 180 * 16_000)
 }
 
 @MainActor
