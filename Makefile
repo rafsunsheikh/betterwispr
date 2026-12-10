@@ -44,6 +44,7 @@ test: ## Unit tests, evaluator and release script checks
 	@swift test 2>&1 | tail -1
 	@python3 Tests/evaluate_check.py
 	@python3 Tests/release_check.py
+	@python3 Tests/cli_translate_check.py
 
 lint: ## Check for compiler warnings
 	@echo "==> Checking for warnings..."

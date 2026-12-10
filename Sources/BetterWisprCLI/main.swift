@@ -31,10 +31,12 @@ func run() async throws {
             prints one JSON segment per line. Speaker detection labels voices when it is installed.
             --notes writes the meeting with notes from Apple Intelligence, the built-in model or the named Ollama model. With --notes,
             PATH may instead be a .jsonl file of segments from an earlier run, which skips transcription.
-          --media PATH|URL [--model MODEL_ID] [--language en] [--vocabulary "Term,Other term"]
+          --media PATH|URL [--model MODEL_ID] [--language en] [--vocabulary "Term,Other term"] [--translate en]
             Transcribes an audio or video file, or a web link fetched with yt-dlp, as the Transcribe page does:
             chunks cut at the quietest moment 30 to 59.5 seconds apart, meeting cleanup and vocabulary, one JSON
             segment per line. Speaker detection labels voices when it is installed.
+            --translate en adds Whisper's English translation of each segment, as Translate to English does on the
+            Transcribe page. Only Whisper models trained to translate (whisper-large-v3, whisper-small) support it.
           --bench MANIFEST.jsonl [--model MODEL_ID] [--language auto|en] [--vocabulary "Term,Other term"] [--screen-terms "Term,Other term"] [--cleanup light|medium] [--notes-model builtin|OLLAMA_MODEL]
             Each manifest line is {"id", "language", "audio", "reference"}. Prints one JSON line per clip
             with the hypothesis and recognition seconds. Without --language, each clip uses its own language.
@@ -82,7 +84,7 @@ func run() async throws {
     var index = 0
     while index < arguments.count {
         let option = arguments[index]
-        guard ["--download-model", "--transcribe-file", "--live-file", "--bench", "--meeting", "--media", "--notes", "--model", "--language", "--languages", "--vocabulary", "--screen-terms", "--cleanup", "--notes-model"].contains(option),
+        guard ["--download-model", "--transcribe-file", "--live-file", "--bench", "--meeting", "--media", "--notes", "--model", "--language", "--languages", "--vocabulary", "--screen-terms", "--cleanup", "--notes-model", "--translate"].contains(option),
               index + 1 < arguments.count, !arguments[index + 1].hasPrefix("--"), options[option] == nil else {
             throw CLIError.usage("Invalid or repeated argument: \(option). Run --help for usage.")
         }
@@ -98,6 +100,11 @@ func run() async throws {
     let modelID = options["--model"] ?? options["--download-model"] ?? "parakeet-v3"
     guard let model = (SpeechModel.catalog + [.codex]).first(where: { $0.id == modelID }) else {
         throw CLIError.usage("Unknown model: \(modelID). Run --list-models.")
+    }
+    if let target = options["--translate"] {
+        guard target == "en" else { throw CLIError.usage("--translate only supports en (English).") }
+        guard options["--media"] != nil else { throw CLIError.usage("--translate works with --media.") }
+        guard model.supportsTranslation else { throw CLIError.usage(SpeechError.translationUnsupported.localizedDescription) }
     }
     if model.engine == .codex {
         guard options["--download-model"] == nil, options["--live-file"] == nil else {
@@ -140,7 +147,8 @@ func run() async throws {
                           notes: options["--notes"].map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath) }, settings: settings)
     } else if let source = options["--media"] {
         try await media(source, provider: provider, language: options["--language"].flatMap { $0 == "auto" ? nil : $0 },
-                        vocabulary: vocabulary.map { VocabularyEntry(phrase: $0, replacement: "") })
+                        vocabulary: vocabulary.map { VocabularyEntry(phrase: $0, replacement: "") },
+                        translatesToEnglish: options["--translate"] != nil)
     } else if let path = options["--live-file"] {
         guard let parakeet = provider as? ParakeetProvider else { throw CLIError.usage("--live-file needs a Parakeet model.") }
         try await live(URL(fileURLWithPath: (path as NSString).expandingTildeInPath), provider: parakeet,
@@ -214,7 +222,7 @@ func meeting(_ url: URL, provider: any SpeechProvider, language: String?, vocabu
 
 /// Transcribes a media file, or a link's audio fetched with yt-dlp, and prints one JSON segment per line.
 @MainActor
-func media(_ source: String, provider: any SpeechProvider, language: String?, vocabulary: [VocabularyEntry]) async throws {
+func media(_ source: String, provider: any SpeechProvider, language: String?, vocabulary: [VocabularyEntry], translatesToEnglish: Bool = false) async throws {
     func report(_ stage: MediaStage) {
         let line = switch stage {
         case .downloading(let done): "Downloading" + (done.map { ": \(Int($0 * 100))%" } ?? "")
@@ -229,11 +237,13 @@ func media(_ source: String, provider: any SpeechProvider, language: String?, vo
     do {
         defer { FileHandle.standardError.write(Data("\n".utf8)) }
         transcript = if FileManager.default.fileExists(atPath: path) {
-            try await MediaTranscriber.transcribe(URL(fileURLWithPath: path), with: provider, language: language, vocabulary: vocabulary, progress: report)
+            try await MediaTranscriber.transcribe(URL(fileURLWithPath: path), with: provider, language: language, vocabulary: vocabulary,
+                                                    translatesToEnglish: translatesToEnglish, progress: report)
         } else {
             try await YTDLP.download(try MediaLink(source), progress: { report(.downloading($0)) }) { audio, title in
                 FileHandle.standardError.write(Data("\nDownloaded “\(title)”.\n".utf8))
-                return try await MediaTranscriber.transcribe(audio, with: provider, language: language, vocabulary: vocabulary, progress: report)
+                return try await MediaTranscriber.transcribe(audio, with: provider, language: language, vocabulary: vocabulary,
+                                                    translatesToEnglish: translatesToEnglish, progress: report)
             }
         }
     }
