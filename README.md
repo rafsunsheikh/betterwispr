@@ -16,7 +16,7 @@ BetterWispr is a private, offline speech-to-text app and an open-source alternat
 
 ## About this fork
 
-This is Rafsun Sheikh's fork of [BetterWispr](https://github.com/opennookorg/betterwispr), made by [Kartik Labhshetwar](https://github.com/KartikLabhshetwar) and contributors and released under the Apache 2.0 licence (see [LICENSE](LICENSE)). Everything in this README below this section describes the original app.
+This fork sets BetterWispr up for **Bangla dictation on a Mac**: hold ⌥ Space, speak Bangla, and Whisper Large v3, running on your own computer, types the Bangla text. It is Rafsun Sheikh's fork of [BetterWispr](https://github.com/opennookorg/betterwispr), made by [Kartik Labhshetwar](https://github.com/KartikLabhshetwar) and contributors and released under the Apache 2.0 licence (see [LICENSE](LICENSE)). Everything in this README below this section describes the original app.
 
 On the `bangla-transcriber` branch he added:
 
@@ -26,7 +26,7 @@ On the `bangla-transcriber` branch he added:
 - **SubRip (.srt) export** of transcripts, with English subtitles when a translation exists.
 - A test fix so the suite type-checks on Swift 6.2.4.
 
-Release page: [docs/index.html](docs/index.html). These changes have not been sent to the original project.
+Release page, with set-up steps, a real test and its limits: [docs/index.html](docs/index.html). It is an early test build: on the tests so far (a real reader and a synthetic voice) the Bangla text came out garbled, and the English translation was only partly right. These changes have not been sent to the original project.
 
 ## Features
 
