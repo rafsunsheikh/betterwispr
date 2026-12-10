@@ -30,18 +30,23 @@ public enum ModelIdleUnload: Int, Codable, CaseIterable, Sendable {
 }
 
 public struct AppSettings: Codable, Equatable, Sendable {
-    public var selectedModelID: String = "apple"
+    public var selectedModelID: String = AppSettings.defaultModelID
     public var speechConnections: [SpeechConnection] = []
     public var notesConnections: [SpeechConnection] = []
     public var notesConnectionID: UUID?
     public var notesCLI: NotesCLI?
     public var claudeNotesModel: String = ""
     public var codexNotesModel: String = ""
-    public var language: String = "auto"
+    /// New installs start in Bangla; a saved workspace keeps the language it chose.
+    public var language: String = "bn"
     /// Nil keeps Chinese in the script the speech model wrote.
     public var chineseScript: ChineseScript?
     /// Languages automatic detection chooses from with a Whisper model; empty allows every language.
-    public var dictationLanguages: Set<String> = []
+    /// New installs pick between Bangla and English, the pair code-switched Bangla calls mix.
+    public var dictationLanguages: Set<String> = ["bn", "en"]
+
+    /// Whisper Large v3 is the first model that covers Bangla well and can translate to English.
+    public static let defaultModelID = "whisper-large-v3"
     public var autoPaste: Bool = true
     /// Presses Return after pasting into a recognized Claude prompt; see `ClaudePrompt`.
     public var sendToClaude: Bool = false

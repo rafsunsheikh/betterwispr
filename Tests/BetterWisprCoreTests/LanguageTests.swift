@@ -25,6 +25,25 @@ import Testing
     #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(chosen)) == chosen)
 }
 
+@Test func newInstallsStartInBanglaWithTheFullWhisperModel() throws {
+    let settings = AppSettings()
+    #expect(settings.language == "bn")
+    #expect(settings.dictationLanguages == ["bn", "en"])
+    let model = try #require(SpeechModel.catalog.first { $0.id == settings.selectedModelID })
+    #expect(model.engine == .whisperKit)
+    #expect(model.modelName == "openai_whisper-large-v3")
+    #expect(model.languages?.contains("bn") == true)
+    #expect(SpeechModel.engineLanguage(settings.language) == "bn")
+}
+
+@Test func savedWorkspacesKeepTheirModelAndLanguage() throws {
+    let legacy = #"{"autoPaste":true,"language":"auto","launchAtLogin":false,"saveHistory":true,"selectedModelID":"apple","showCapsule":true,"silenceThreshold":0.002}"#
+    let settings = try JSONDecoder().decode(AppSettings.self, from: Data(legacy.utf8))
+    #expect(settings.selectedModelID == "apple")
+    #expect(settings.language == "auto")
+    #expect(settings.dictationLanguages.isEmpty)
+}
+
 @Test func languageDetectionChoosesTheLikeliestAllowedLanguage() async throws {
     let logits = try MLMultiArray(shape: [1, 1, 6], dataType: .float32)
     for (index, value) in [0, 4, 9, 2, 3, 8].enumerated() { logits[index] = NSNumber(value: value) }

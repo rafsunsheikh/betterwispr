@@ -296,7 +296,7 @@ struct CodexSpeechTests {
         #expect(!model.requiresModelDownload)
         #expect(model.requiresPreparationBeforeRecording)
         #expect(!model.processingLocation.isOnDevice)
-        #expect(AppSettings().selectedModelID == "apple")
+        #expect(AppSettings().selectedModelID == "whisper-large-v3")
         let folder = fixture.root.appendingPathComponent("store")
         let app = AppModel(store: LocalStore(directory: folder), startsServices: false)
         app.selectModel(model)

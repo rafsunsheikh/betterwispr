@@ -108,6 +108,7 @@ import Testing
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let model = AppModel(store: LocalStore(directory: folder), startsServices: false)
     model.settings.soundEffects = false
+    model.settings.selectedModelID = "apple"
     defer { model.discardRecording() }
 
     model.shortcutPressed()
@@ -149,7 +150,7 @@ import Testing
     #expect(model.canUndoCancellation)
     #expect(FileManager.default.fileExists(atPath: url.path))
     model.settings.language = "hi"
-    #expect(retained?.settings.language == "auto")
+    #expect(retained?.settings.language == AppSettings().language)
 
     model.undoCancellation()
     #expect(model.phase == .transcribing && !model.canUndoCancellation)
@@ -191,6 +192,7 @@ import Testing
     defer { try? FileManager.default.removeItem(at: folder) }
     let model = AppModel(store: LocalStore(directory: folder), startsServices: false)
     model.settings.soundEffects = false
+    model.settings.selectedModelID = "apple"
     model.settings.autoPaste = false
     model.settings.copyToClipboard = false
     defer { model.discardRecording() }
