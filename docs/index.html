@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BetterWispr for Bangla: offline Bangla speech to text on a Mac</title>
-<meta name="description" content="A fork of BetterWispr, the free offline voice dictation app for macOS, set up for Bangla speakers: Whisper Large v3 by default, English translation of audio files, and subtitle export.">
+<title>Bangla dictation on a Mac: speech to Bangla text, on your computer</title>
+<meta name="description" content="Speak Bangla and get Bangla text on a Mac, written by Whisper Large v3 running on the computer. Built on the open source BetterWispr app, with English translation and subtitles for audio files.">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd02f'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='15' font-weight='600' text-anchor='middle' fill='%231c1c1e'%3EBW%3C/text%3E%3C/svg%3E">
 <style>
@@ -51,13 +51,14 @@ p{margin:0}
 .nav a:hover{background:var(--surface)}
 
 .hero{padding:56px 0 72px}
-.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center}
-h1{font-size:clamp(40px,5.4vw,72px);line-height:1.04;letter-spacing:-.03em;max-width:11ch}
+.hero-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px;align-items:center}
+h1{font-size:clamp(38px,4.6vw,66px);line-height:1.06;letter-spacing:-.03em;max-width:17ch}
 h1 .hl{position:relative;white-space:nowrap;z-index:0}
 h1 .hl::after{content:"";position:absolute;left:-3%;right:-3%;bottom:.06em;height:.3em;background:var(--yellow);border-radius:999px;z-index:-1;transform:rotate(-1deg)}
 .hero-sub{margin-top:28px;font-size:clamp(18px,1.45vw,20px);line-height:1.5;max-width:40ch}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .hero-meta{margin-top:18px;font-size:16px;color:var(--charcoal)}
+.hero-warn{margin-top:14px;display:inline-block;background:var(--coral-light);border-radius:10px;padding:10px 14px;font-size:16px}
 
 .shot{position:relative;padding:12px 12px 16px;background:#fff;border-radius:16px;border:1px solid var(--hair);box-shadow:var(--lift);transform:rotate(1.2deg)}
 .shot img{border-radius:10px;width:100%;background:#2a2a2c}
@@ -77,11 +78,13 @@ h1 .hl::after{content:"";position:absolute;left:-3%;right:-3%;bottom:.06em;heigh
 .note p+p{margin-top:10px}
 .note .big{font:700 34px/1.05 var(--hand);margin-bottom:8px}
 
-.added{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 28px}
+.added{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 32px}
 .added .note:nth-child(1){transform:rotate(-1.6deg)}
 .added .note:nth-child(2){transform:rotate(1.2deg)}
 .added .note:nth-child(3){transform:rotate(-.8deg)}
 .added .note:nth-child(4){transform:rotate(1.8deg)}
+.added .note:nth-child(5){transform:rotate(-1.2deg)}
+.added .note:nth-child(6){transform:rotate(.9deg)}
 .added code{font-size:15px}
 
 .upstream{margin-top:56px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px 48px;align-items:start}
@@ -89,6 +92,12 @@ h1 .hl::after{content:"";position:absolute;left:-3%;right:-3%;bottom:.06em;heigh
 .upstream ul{margin:0;padding-left:20px;columns:2;column-gap:40px}
 .upstream li{margin-bottom:8px;break-inside:avoid}
 
+.setup{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:36px 48px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start;background:#fff;border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.steps .num{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--yellow);font:700 32px/1 var(--hand)}
+.steps h3{font-size:20px;line-height:1.3;margin-bottom:6px}
+.setup .note{transform:rotate(1deg)}
 .flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;counter-reset:none}
 .flow li{position:relative}
 .flow li:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:20px;height:3px;background:var(--ink);border-radius:2px}
@@ -99,11 +108,13 @@ h1 .hl::after{content:"";position:absolute;left:-3%;right:-3%;bottom:.06em;heigh
 .term .c{color:#ffd02f}
 .term .m{color:#c3c6d4}
 .read{display:grid;gap:28px}
+.credit{margin-top:28px;font-size:15px;color:var(--charcoal);max-width:90ch}
 
 .get{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 40px;align-items:start}
 .get ol{margin:12px 0 0;padding-left:22px}
 .get li{margin-bottom:10px}
 .get pre{margin:12px 0 0;background:#fff;border-radius:8px;padding:14px 16px;font:400 14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+kbd{font-family:var(--sans);font-size:.9em;font-weight:500;background:#fff;border:1px solid var(--hair);border-bottom-width:2px;padding:1px 7px;border-radius:6px;white-space:nowrap}
 code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padding:1px 6px;border-radius:5px}
 .get .note:first-child{transform:rotate(-.8deg)}
 .get .note:last-child{transform:rotate(.8deg)}
@@ -131,7 +142,7 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
 .foot li a:hover{color:#fff}
 
 @media (max-width:1023px){
-  .hero-grid,.term-wrap,.upstream{grid-template-columns:1fr}
+  .hero-grid,.term-wrap,.upstream,.setup{grid-template-columns:1fr}
   .added,.flow,.get{grid-template-columns:repeat(2,minmax(0,1fr))}
   .flow li::after{display:none}
   .limits{grid-template-columns:1fr 1fr}
@@ -148,6 +159,7 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
   .nav a{padding:0 12px}
   .hero-actions .btn{flex:1 1 100%}
   .shot{transform:none}
+  .steps li{grid-template-columns:1fr;gap:10px}
   .band{padding:40px 22px;border-radius:24px}
   .band-links .btn{flex:1 1 100%}
   .term{font-size:13.5px;padding:18px}
@@ -162,8 +174,9 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
   <div class="wrap head-in">
     <a class="brand" href="https://rafsunsheikh.github.io/projects/"><span class="brand-mark" aria-hidden="true">RS</span>Rafsun Sheikh</a>
     <nav class="nav" aria-label="On this page">
-      <a href="#added">What he added</a>
-      <a href="#how">How it works</a>
+      <a href="#added">Bangla features</a>
+      <a href="#setup">Set up</a>
+      <a href="#run">Real test</a>
       <a href="#get">Get it</a>
       <a href="#limits">Limits</a>
     </nav>
@@ -174,8 +187,8 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
   <section class="hero dots" aria-labelledby="title">
     <div class="wrap hero-grid">
       <div>
-        <h1 id="title">BetterWispr, <span class="hl">in Bangla</span></h1>
-        <p class="hero-sub">A fork of BetterWispr, the free voice dictation app for macOS, set up for Bangla speakers. It starts in Bangla with Whisper Large v3 running on your Mac, turns Bangla audio and video into text, and can add an English translation and subtitles.</p>
+        <h1 id="title">Bangla dictation <span class="hl">on your Mac</span></h1>
+        <p class="hero-sub">Hold <kbd>⌥ Space</kbd>, speak Bangla, let go, and the Bangla text is pasted where your cursor is, or copied if you have not allowed Accessibility. Whisper Large v3 does the listening on your own computer, so your voice is not sent anywhere. It can also turn Bangla audio files into English and subtitles.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#get">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
@@ -183,7 +196,8 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
           </a>
           <a class="btn btn-secondary" href="https://github.com/rafsunsheikh/betterwispr/tree/bangla-transcriber">Source on GitHub</a>
         </div>
-        <p class="hero-meta">macOS 14 or later, Apple Silicon. Free and open source under Apache 2.0.</p>
+        <p class="hero-meta">Built on the open source <a href="https://github.com/opennookorg/betterwispr">BetterWispr</a> by Kartik Labhshetwar. Free, Apache 2.0. macOS 14 or later, Apple Silicon.</p>
+        <p class="hero-warn"><strong>Early test build.</strong> In the tests so far the Bangla text came out garbled. <a href="#run">See the real test</a>.</p>
       </div>
       <figure class="shot" style="margin:0">
         <span class="pin" aria-hidden="true"></span>
@@ -196,8 +210,8 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
   <section class="sec" id="added" aria-labelledby="added-title">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="added-title">What he added to BetterWispr</h2>
-        <p>Rafsun Sheikh added four features on the <code>bangla-transcriber</code> branch, plus a test fix and the command line flag below. Everything else is the original app.</p>
+        <h2 id="added-title">What he added for Bangla</h2>
+        <p>Rafsun Sheikh added these five things to BetterWispr on the <code>bangla-transcriber</code> branch. Everything else is the original app, listed further down.</p>
       </div>
       <div class="added">
         <article class="note">
@@ -208,7 +222,7 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
         <article class="note note--teal">
           <p class="big">Full Large v3</p>
           <h3>The full Whisper model</h3>
-          <p>Adds Whisper Large v3 with all 32 decoder layers (about 3.1 GB). The Turbo version keeps 4 and was not trained to translate. The full model is slower but handles Bangla better.</p>
+          <p>Adds Whisper Large v3 with all 32 decoder layers (about 3.1 GB). The Turbo version keeps 4 and was not trained to translate. The full model is slower, but it can translate.</p>
         </article>
         <article class="note note--rose">
           <p class="big">To English</p>
@@ -219,6 +233,16 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
           <p class="big">.srt</p>
           <h3>Subtitle export</h3>
           <p>Export any transcript as SubRip subtitles, one cue per line with its start time and speaker name. With translation on, an English subtitles file is offered too.</p>
+        </article>
+        <article class="note note--coral">
+          <p class="big">Command line</p>
+          <h3>Translate from the command line</h3>
+          <p>The <code>BetterWisprCLI --media</code> command takes <code>--translate en</code> and adds an English line to each segment. It refuses models that cannot translate, before any model loads.</p>
+        </article>
+        <article class="note note--paper">
+          <p class="big">The rest</p>
+          <h3>Comes from BetterWispr</h3>
+          <p>Dictation with <kbd>⌥ Space</kbd>, the Transcribe page, the models and the command line tool itself are the original project's work. See the list below.</p>
         </article>
       </div>
       <div class="upstream">
@@ -240,6 +264,67 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
     </div>
   </section>
 
+  <section class="sec dots" id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="setup-title">Set it up for Bangla</h2>
+        <p>About ten minutes, most of it the one model download. The names below are the app's own labels.</p>
+      </div>
+      <div class="setup">
+        <ol class="steps">
+          <li><span class="num" aria-hidden="true">1</span><div><h3>Install and allow</h3><p>Install the app (see <a href="#get">Get it</a>). The welcome guide asks for the microphone, and for Accessibility so it can paste the text for you.</p></div></li>
+          <li><span class="num" aria-hidden="true">2</span><div><h3>Download Whisper Large v3</h3><p>Open <strong>Models</strong> and download Whisper Large v3 once, about 3.1 GB. A new install already has it selected.</p></div></li>
+          <li><span class="num" aria-hidden="true">3</span><div><h3>Check the language</h3><p>In <strong>Settings</strong>, under <strong>Microphone and language</strong>, <strong>Spoken language</strong> is Bangla on a new install. If you used BetterWispr before, your old choice is kept, so pick Bangla there. If you mix Bangla and English, choose <strong>Detect automatically</strong>; it then picks between the two languages ticked under <strong>Dictation languages</strong>.</p></div></li>
+          <li><span class="num" aria-hidden="true">4</span><div><h3>Dictate</h3><p>Click into any app, hold <kbd>⌥ Space</kbd>, speak, and let go. The Bangla text is pasted at your cursor, or copied to the clipboard without Accessibility.</p></div></li>
+        </ol>
+        <div class="note note--teal">
+          <p class="big">A recording?</p>
+          <h3>Bangla file to English subtitles</h3>
+          <p>Open <strong>Transcribe</strong>, drop in an audio or video file or paste a video link, and turn on <strong>Translate to English</strong>.</p>
+          <p>When it finishes, use <strong>Export</strong> and pick <strong>Subtitles (.srt)</strong> for Bangla or <strong>English Subtitles (.srt)</strong> for the translation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="run" aria-labelledby="run-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="run-title">A real test, with the network switched off</h2>
+        <p>An 86 second recording of a real person reading a Bangla news story, run through the command line tool from the same code. The result is shown as it came out, because it is not good yet.</p>
+      </div>
+      <div class="term-wrap">
+<pre class="term" aria-label="Terminal output of the transcription run"><span class="m"># a Bangla Wikinews story read aloud by Asked42 (Wikimedia Commons, CC BY-SA 4.0)
+# the story begins: শিক্ষাপ্রতিষ্ঠানে গ্রীষ্মকালীন ছুটি বাতিল হয়েছে। (the summer holiday at schools is cancelled)</span>
+<span class="c">$</span> sandbox-exec -p '(version 1) (allow default) (deny network*)' \
+    .build/debug/BetterWisprCLI --media story.wav \
+    --model whisper-large-v3 --language bn --translate en
+Transcribing: 100%
+Finding speakers
+<span class="m"># segment 1, 0 to 37 seconds (Bangla text cut short here)</span>
+"text":"WIKİ SHANGBAD সামাদ্ সামাদরশ্ট্রো বা । বদ্বাবর ৯২ যূন্যবায় ২০র্ত্রেরিষে করতে করতে করতে করছে করছে করছী করছে করতী …",
+"translation":"A free conversation. A short talk on the education of Bangladesh. Wednesday, July 19, 2013. The ceremony of the education ceremony has been cancelled. Because of this, the public will be involved in the protest. Bangladesh government&#x27;s education minister, Deepu Muni, announced the ceremony on July 19. On July 19, the 9th day of the festival,"
+<span class="m"># segment 2, 37 to 85 seconds</span>
+"translation": <span class="m">(no English came back)</span></pre>
+        <div class="read">
+          <div class="note note--coral">
+            <h3>The Bangla text is not usable yet</h3>
+            <p>Words are misspelt, one word repeats in a loop, and letters from Latin, Devanagari and Gujarati are mixed in. A person could not use this as written.</p>
+          </div>
+          <div class="note note--cream">
+            <h3>The English is partly right</h3>
+            <p>For the first 37 seconds it got the topic, the education minister Dipu Moni, the date of 19 July and that something was cancelled. It called the summer holiday a "ceremony" and gave the year as 2013, not 2023. The last 48 seconds came back with no English.</p>
+          </div>
+          <div class="note note--paper">
+            <h3>Time, and the earlier test</h3>
+            <p>9 minutes 21 seconds for 86 seconds of audio, on an Apple Silicon MacBook Pro that was very busy with other work. An earlier 6 second clip in the synthetic macOS voice Piya gave the same picture: garbled Bangla, with an English line close to the meaning.</p>
+          </div>
+        </div>
+      </div>
+      <p class="credit">Test recording: <a href="https://commons.wikimedia.org/wiki/File:Bn-%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%E0%A7%87%E0%A6%B0_%E0%A6%B6%E0%A6%BF%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A6%BF%E0%A6%B7%E0%A7%8D%E0%A6%A0%E0%A6%BE%E0%A6%A8%E0%A7%87_%E0%A6%97%E0%A7%8D%E0%A6%B0%E0%A7%80%E0%A6%B7%E0%A7%8D%E0%A6%AE%E0%A6%95%E0%A6%BE%E0%A6%B2%E0%A7%80%E0%A6%A8_%E0%A6%9B%E0%A7%81%E0%A6%9F%E0%A6%BF_%E0%A6%AC%E0%A6%BE%E0%A6%A4%E0%A6%BF%E0%A6%B2_%E0%A6%98%E0%A7%8B%E0%A6%B7%E0%A6%BF%E0%A6%A4.wav">"বাংলাদেশের শিক্ষাপ্রতিষ্ঠানে গ্রীষ্মকালীন ছুটি বাতিল ঘোষিত"</a>, spoken by Asked42, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. It was converted to 16 kHz mono for the test and is not included here.</p>
+    </div>
+  </section>
+
   <section class="sec dots" id="how" aria-labelledby="how-title">
     <div class="wrap">
       <div class="sec-head">
@@ -255,40 +340,7 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.7);padd
     </div>
   </section>
 
-  <section class="sec" id="run" aria-labelledby="run-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 id="run-title">A real run, with the network switched off</h2>
-        <p>This is the command line tool from the same code, run on a 6 second Bangla clip spoken by the macOS voice Piya.</p>
-      </div>
-      <div class="term-wrap">
-<pre class="term" aria-label="Terminal output of the transcription run"><span class="m"># the clip says: আজ আবহাওয়া খুব সুন্দর। চলো আমরা বিকেলে নদীর ধারে হাঁটতে যাই। তারপর চা খাবো।</span>
-<span class="c">$</span> sandbox-exec -p '(version 1) (allow default) (deny network*)' \
-    .build/debug/BetterWisprCLI --media bangla.wav \
-    --model whisper-large-v3 --language bn --translate en
-Reading
-Transcribing: 100%
-Finding speakers
-<span class="m"># output trimmed to the timing, text and translation fields</span>
-{"start":0,"duration":6.10,
- "text":"\"এজা ভাউজিয়া خুব șুन্দর४\" \"চ'লো ।\" \"আমরনা বিকরলে নদইৎর �য়ে হাক়্তু যাযব।\" \"তআৎ পর য।\" ।\" ।\" খাভো।\"",
- "translation":"The atmosphere is very beautiful today. Let's go to the river bank of Bikel and then what will we eat?"}</pre>
-        <div class="read">
-          <div class="note note--cream">
-            <h3>What this shows</h3>
-            <p>The English is close to the meaning: "The weather is very nice today. Let's walk by the river in the afternoon. Then we'll have tea." It read <em>bikele</em> (in the afternoon) as a place name.</p>
-            <p>The Bangla line came out garbled, with letters from other scripts mixed in. That was a synthetic voice; a real speaker may do better, but check the text before you rely on it.</p>
-          </div>
-          <div class="note note--paper">
-            <h3>How long it took</h3>
-            <p>About 5 minutes on an Apple Silicon MacBook Pro that was busy with other work, including loading the 3.1 GB model. Expect it to be slow on a first run.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec dots" id="get" aria-labelledby="get-title">
+  <section class="sec" id="get" aria-labelledby="get-title">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="get-title">Get it</h2>
@@ -322,18 +374,18 @@ open .build/arm64-apple-macosx/release/BetterWispr.app</pre>
     </div>
   </section>
 
-  <section class="sec" id="limits" aria-labelledby="limits-title">
+  <section class="sec dots" id="limits" aria-labelledby="limits-title">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="limits-title">Limits and status</h2>
         <p>An experiment on a branch, built for his own Bangla recordings. It has not been sent back to the original project.</p>
       </div>
       <div class="limits">
-        <div class="note"><h3>Unsigned, Apple Silicon only</h3><p>The zip holds an arm64 build with an ad hoc signature. It will not run on Intel Macs, and it does not update itself.</p></div>
-        <div class="note"><h3>Big and slow model</h3><p>Whisper Large v3 needs about 3.1 GB of disk and is slower than Turbo. Whisper Small also translates and is much smaller, but is weaker on Bangla.</p></div>
+        <div class="note"><h3>Unsigned, Apple Silicon only</h3><p>The zip holds an arm64 build with an ad hoc signature. It will not run on Intel Macs and does not update itself. A new unsigned build can lose Accessibility access; remove it and add it again in System Settings.</p></div>
+        <div class="note"><h3>Big and slow model</h3><p>Whisper Large v3 needs about 3.1 GB of disk and is slower than Turbo; the real test took over 9 minutes for 86 seconds of audio on a busy machine. Whisper Small also translates and is much smaller, but is weaker on Bangla.</p></div>
         <div class="note"><h3>Translation is for files</h3><p>Translate to English works on the Transcribe page and with <code>--media</code>. Live dictation still writes what you said, in the language you said it.</p></div>
-        <div class="note"><h3>Check the Bangla</h3><p>On the test clip above the Bangla text was wrong in places. Use it as a first draft.</p></div>
-        <div class="note"><h3>Paste needs permission</h3><p>A new unsigned build can lose Accessibility access after an update. Remove and add it again in System Settings.</p></div>
+        <div class="note"><h3>Bangla accuracy is the open problem</h3><p>On both tests, a real reader and a synthetic voice, the Bangla text came out garbled. Treat it as an experiment until it does better on more real speech.</p></div>
+        <div class="note"><h3>Live dictation not yet measured</h3><p>The tests on this page ran on recordings through the command line tool, which uses the same model and language setting. Bangla dictation through the microphone has not been measured yet.</p></div>
         <div class="note"><h3>Tests</h3><p>340 Swift tests: in the full run 336 passed and 4 timing tests failed on a heavily loaded machine and passed when their suites ran alone.</p></div>
       </div>
     </div>
@@ -343,7 +395,7 @@ open .build/arm64-apple-macosx/release/BetterWispr.app</pre>
     <div class="band">
       <div>
         <h2 id="credits-title">Credits and licence</h2>
-        <p>BetterWispr is by <a href="https://github.com/KartikLabhshetwar">Kartik Labhshetwar</a> and contributors, Apache 2.0. Speech runs on <a href="https://github.com/argmaxinc/WhisperKit">WhisperKit</a> by Argmax and OpenAI's <a href="https://github.com/openai/whisper">Whisper</a> models. Bangla defaults, full Large v3, translation, subtitles and the CLI flag by Rafsun Sheikh. Fonts: Noto Sans and Caveat, SIL Open Font License.</p>
+        <p>BetterWispr is by <a href="https://github.com/KartikLabhshetwar">Kartik Labhshetwar</a> and contributors, Apache 2.0. Test recording by Asked42 on Wikimedia Commons, CC BY-SA 4.0. Speech runs on <a href="https://github.com/argmaxinc/WhisperKit">WhisperKit</a> by Argmax and OpenAI's <a href="https://github.com/openai/whisper">Whisper</a> models. Bangla defaults, full Large v3, translation, subtitles and the CLI flag by Rafsun Sheikh. Fonts: Noto Sans and Caveat, SIL Open Font License.</p>
       </div>
       <div class="band-links">
         <a class="btn btn-light" href="https://github.com/opennookorg/betterwispr">Original project</a>
